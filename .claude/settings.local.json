@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($env:CI=\"1\"; npm create vite@latest \"C:\\\\Project - Budget Planner\" -- --template react 2>&1 | Out-String)",
+      "PowerShell($src = \"C:\\\\Project - Budget Planner\\\\CProject - Budget Planner\"; $dst = \"C:\\\\Project - Budget Planner\"; Get-ChildItem -Force -LiteralPath $src | ForEach-Object { Move-Item -LiteralPath $_.FullName -Destination $dst -Force }; Remove-Item -LiteralPath $src -Recurse -Force; Write-Output \"---ROOT NOW---\"; Get-ChildItem -Force -LiteralPath $dst | Select-Object Name)",
+      "PowerShell(Set-Location \"C:\\\\Project - Budget Planner\\\\src\"; foreach \\($d in @\\(\"store\",\"utils\",\"constants\",\"lib\"\\)\\) { Remove-Item -Force \\(Join-Path $d \".gitkeep\"\\) -ErrorAction SilentlyContinue }; Write-Output \"removed gitkeeps from populated dirs\")",
+      "PowerShell(Set-Location \"C:\\\\Project - Budget Planner\"; $p = Get-Content \"node_modules\\\\lucide-react\\\\package.json\" -Raw | ConvertFrom-Json; Write-Output \\(\"name=\" + $p.name + \" version=\" + $p.version\\); Write-Output \"exports keys:\"; $p.exports.PSObject.Properties.Name | Select-Object -First 20; Write-Output \"---dynamic?---\"; Test-Path \"node_modules\\\\lucide-react\\\\dynamic\\\\index.js\"; Get-ChildItem \"node_modules\\\\lucide-react\\\\dist\" -ErrorAction SilentlyContinue | Select-Object -First 10 Name)",
+      "PowerShell(Set-Location \"C:\\\\Project - Budget Planner\"; $names = @\\(\"ChartPie\",\"PieChart\",\"CalendarSync\",\"CalendarRange\",\"UtensilsCrossed\",\"Clapperboard\",\"HeartPulse\",\"ReceiptText\",\"LayoutDashboard\",\"Shapes\",\"HelpCircle\",\"Banknote\"\\); $dts = Get-Content \"node_modules\\\\lucide-react\\\\dist\\\\lucide-react.d.ts\" -Raw; foreach \\($n in $names\\) { $found = \\($dts -match \\(\"declare const \" + $n + \"\\\\b\"\\)\\) -or \\($dts -match \\(\"as \" + $n + \"\\\\b\"\\)\\) -or \\($dts -match \\(\"\\\\b\" + $n + \" as \"\\)\\); Write-Output \\(\"{0} => {1}\" -f $n, $found\\) })"
+    ]
+  }
+}
