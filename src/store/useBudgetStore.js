@@ -1,36 +1,24 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-import { storage } from '@/lib/storage'
+import { repository } from '@/lib/repository'
 
 /**
- * Budgets are stored per-month in a map keyed by "YYYY-MM".
- * This directly satisfies "save a separate budget for every month" and
- * "previous months are never deleted" — each month is an independent entry.
+ * Budgets store — a month-keyed map ("YYYY-MM" -> amount). Hydrated on login;
+ * setBudget updates locally then writes through to the repository.
  */
-export const useBudgetStore = create(
-  persist(
-    (set, get) => ({
-      /** @type {import('@/lib/models').BudgetMap} */
-      budgets: {},
+export const useBudgetStore = create((set, get) => ({
+  /** @type {import('@/lib/models').BudgetMap} */
+  budgets: {},
 
-      /** Sets (or updates) the budget for a month. Amount is coerced to a number. */
-      setBudget: (monthKey, amount) =>
-        set((state) => ({
-          budgets: { ...state.budgets, [monthKey]: Math.max(0, Number(amount) || 0) },
-        })),
+  hydrate: (budgets) => set({ budgets: budgets ?? {} }),
+  reset: () => set({ budgets: {} }),
 
-      /** Returns the budget for a month, or 0 if none is set. */
-      getBudget: (monthKey) => get().budgets[monthKey] ?? 0,
+  setBudget: (monthKey, amount) => {
+    const value = Math.max(0, Number(amount) || 0)
+    set((state) => ({ budgets: { ...state.budgets, [monthKey]: value } }))
+    repository.setBudget(monthKey, value).catch((e) => console.error('setBudget', e))
+  },
 
-      /** True when a budget has been explicitly set for the month. */
-      hasBudget: (monthKey) => monthKey in get().budgets,
-
-      /** All month keys that have a budget, newest first (for History). */
-      budgetedMonths: () => Object.keys(get().budgets).sort((a, b) => b.localeCompare(a)),
-    }),
-    {
-      name: 'budgets',
-      storage: createJSONStorage(() => storage),
-    },
-  ),
-)
+  getBudget: (monthKey) => get().budgets[monthKey] ?? 0,
+  hasBudget: (monthKey) => monthKey in get().budgets,
+  budgetedMonths: () => Object.keys(get().budgets).sort((a, b) => b.localeCompare(a)),
+}))

@@ -1,28 +1,40 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-import { storage } from '@/lib/storage'
+import { repository } from '@/lib/repository'
 
 /**
  * App-wide preferences: theme, currency, locale.
- * Persisted so the user's choices survive reloads (auto-save).
+ *
+ * State lives in the repository (Supabase per-user, or localStorage locally).
+ * `hydrate` fills it on login; setters update locally then write through.
  */
-export const useSettingsStore = create(
-  persist(
-    (set, get) => ({
-      theme: 'system', // 'light' | 'dark' | 'system'
-      currency: 'PHP',
-      locale: 'en-PH', // ensures the ₱ symbol renders
+const DEFAULTS = { theme: 'system', currency: 'PHP', locale: 'en-PH' }
 
-      setTheme: (theme) => set({ theme }),
-      setCurrency: (currency) => set({ currency }),
-      setLocale: (locale) => set({ locale }),
+/** Persists the current settings row. */
+function persist(get) {
+  const { theme, currency, locale } = get()
+  repository.saveSettings({ theme, currency, locale }).catch((e) => console.error('saveSettings', e))
+}
 
-      /** Cycles light -> dark (used by the header toggle). */
-      toggleTheme: () => set({ theme: get().theme === 'dark' ? 'light' : 'dark' }),
-    }),
-    {
-      name: 'settings',
-      storage: createJSONStorage(() => storage),
-    },
-  ),
-)
+export const useSettingsStore = create((set, get) => ({
+  ...DEFAULTS,
+
+  hydrate: (settings) => set({ ...DEFAULTS, ...settings }),
+  reset: () => set({ ...DEFAULTS }),
+
+  setTheme: (theme) => {
+    set({ theme })
+    persist(get)
+  },
+  setCurrency: (currency) => {
+    set({ currency })
+    persist(get)
+  },
+  setLocale: (locale) => {
+    set({ locale })
+    persist(get)
+  },
+  toggleTheme: () => {
+    set({ theme: get().theme === 'dark' ? 'light' : 'dark' })
+    persist(get)
+  },
+}))

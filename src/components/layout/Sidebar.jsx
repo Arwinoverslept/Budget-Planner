@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom'
+import { toast } from 'sonner'
 import { NAV_ITEMS } from '@/constants'
 import Icon from '@/components/ui/Icon'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { useAuthStore } from '@/store'
 
 /**
  * Left navigation sidebar.
@@ -11,6 +14,14 @@ import Icon from '@/components/ui/Icon'
  *   AppLayout renders the dimmed backdrop and owns the open/close state.
  */
 export default function Sidebar({ open, onClose }) {
+  const user = useAuthStore((s) => s.user)
+  const signOut = useAuthStore((s) => s.signOut)
+
+  const handleSignOut = async () => {
+    await signOut()
+    toast.success('Signed out.')
+  }
+
   return (
     <aside
       className={[
@@ -18,7 +29,9 @@ export default function Sidebar({ open, onClose }) {
         'bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800',
         'transform transition-transform duration-300 ease-in-out',
         open ? 'translate-x-0' : '-translate-x-full',
-        'lg:translate-x-0 lg:static lg:z-auto',
+        // Desktop: sticky full-height column so the account footer stays pinned
+        // to the bottom of the viewport even while the page content scrolls.
+        'lg:translate-x-0 lg:sticky lg:inset-y-auto lg:top-0 lg:h-screen lg:z-auto',
       ].join(' ')}
     >
       {/* Brand */}
@@ -57,9 +70,26 @@ export default function Sidebar({ open, onClose }) {
 
       {/* Footer */}
       <div className="p-4 border-t border-slate-200 dark:border-slate-800">
-        <p className="text-xs text-slate-400 dark:text-slate-500 text-center">
-          v0.1 · Local-first
-        </p>
+        {isSupabaseConfigured && user ? (
+          <div className="flex items-center gap-2">
+            <span className="grid place-items-center w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-sm font-semibold shrink-0">
+              {user.email?.[0]?.toUpperCase() ?? '?'}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 truncate flex-1" title={user.email}>
+              {user.email}
+            </span>
+            <button
+              onClick={handleSignOut}
+              className="grid place-items-center w-8 h-8 rounded-lg text-slate-400 hover:text-danger hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <Icon name="X" size={16} />
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400 dark:text-slate-500 text-center">v0.1 · Local-first</p>
+        )}
       </div>
     </aside>
   )
