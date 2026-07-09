@@ -153,6 +153,9 @@ export default function Login() {
                 <button
                   onClick={() => {
                     setMode(isSignup ? 'signin' : 'signup')
+                    // Clear the form when switching modes so credentials don't carry over.
+                    setEmail('')
+                    setPassword('')
                     setError('')
                   }}
                   className="text-brand-600 dark:text-brand-300 font-medium hover:underline"
