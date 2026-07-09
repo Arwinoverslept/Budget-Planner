@@ -30,6 +30,24 @@ export const useAuthStore = create((set) => ({
 
   // Thin wrappers — return Supabase's { data, error } so the UI handles errors.
   signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
-  signUp: (email, password) => supabase.auth.signUp({ email, password }),
+
+  // emailRedirectTo sends the confirmation link back to THIS deployment's
+  // origin (localhost in dev, the Vercel URL in prod). The origin must also be
+  // listed in Supabase → Authentication → URL Configuration → Redirect URLs.
+  signUp: (email, password) =>
+    supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    }),
+
+  /** Re-sends the sign-up confirmation email. */
+  resendConfirmation: (email) =>
+    supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    }),
+
   signOut: () => supabase.auth.signOut(),
 }))

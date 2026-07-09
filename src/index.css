@@ -52,3 +52,30 @@ body {
   transition-property: background-color, border-color, color;
   transition-duration: 150ms;
 }
+
+/* ------------------------------------------------------------------ *
+ * Browser autofill — override the forced white/yellow background.
+ * You can't set background-color directly on an autofilled input, so we
+ * paint over it with a large inset box-shadow, matched to each theme.
+ * ------------------------------------------------------------------ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #1e293b; /* slate-800 */
+  caret-color: #1e293b;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset; /* white (light input bg) */
+  box-shadow: 0 0 0 1000px #ffffff inset;
+  /* Delay the autofill background swap effectively forever */
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-text-fill-color: #f1f5f9; /* slate-100 */
+  caret-color: #f1f5f9;
+  -webkit-box-shadow: 0 0 0 1000px #0f172a inset; /* slate-900 (dark input bg) */
+  box-shadow: 0 0 0 1000px #0f172a inset;
+}
